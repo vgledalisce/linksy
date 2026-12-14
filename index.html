@@ -176,6 +176,11 @@ dialog{border-radius:26px}
 <input id="kn" placeholder="Ime prijatelja" maxlength="40"><input id="kc" placeholder="Njegova ali njena koda" autocapitalize="off" autocomplete="off">
 <button class="btn" id="kadd">Dodaj</button>
 <div id="kl" style="margin:14px 0"></div>
+<h3>⚙️ Nastavitve</h3>
+<p><label>Mikrofon <select id="d-audioinput"></select></label></p>
+<p><label>Kamera <select id="d-videoinput"></select></label></p>
+<p><label>Zvočniki <select id="d-audiooutput"></select></label></p>
+<p><button class="btn g s" id="dt">Preizkusi mikrofon</button> <meter id="dm" min="0" max="1"></meter></p>
 <button class="btn g" data-x>Zapri</button></div></dialog>
 <dialog id="dC"><div class="dg"><h2 id="ch"></h2>
 <div id="cm" style="height:45vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
@@ -410,6 +415,22 @@ setInterval(()=>{if(!pc){$("#cst").textContent="";return}
  $("#cst").textContent=c==="connected"||c==="completed"?"vzpostavljena":c==="failed"||c==="disconnected"?"prekinjena / ni uspela":"se vzpostavlja …";
  r.muted=false;r.volume=1;if(r.srcObject&&r.paused)r.play().catch(()=>{$("#cst").textContent+=" (kliknite okno za zvok)"})},1000);
 document.addEventListener("click",()=>{const r=$("#rv");if(r.srcObject)r.play().catch(()=>{})},true);
+
+/* nastavitve naprav */
+let DV={};try{DV=JSON.parse(localStorage.getItem("linksy-naprave")||"{}")}catch(e){}
+const MD=navigator.mediaDevices,gum=MD&&MD.getUserMedia.bind(MD);
+if(MD)MD.getUserMedia=async c=>{const x={...c};
+ [["audio","audioinput"],["video","videoinput"]].forEach(([k,t])=>{if(x[k]&&DV[t])x[k]={...(typeof x[k]==="object"?x[k]:{}),deviceId:{exact:DV[t]}}});
+ try{return await gum(x)}catch(e){if(e.name!=="OverconstrainedError"&&e.name!=="NotFoundError")throw e;toast("Izbrane naprave ni, uporabljam privzeto.");return gum(c)}};
+const sink=()=>{const r=$("#rv");if(r.setSinkId)r.setSinkId(DV.audiooutput||"").catch(()=>{})};sink();
+async function dList(){if(!MD)return;const l=await MD.enumerateDevices();
+ ["audioinput","videoinput","audiooutput"].forEach(t=>{const q=$("#d-"+t);q.innerHTML='<option value="">Privzeto</option>'+l.filter(d=>d.kind===t&&d.deviceId&&d.deviceId!=="default").map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Naprava "+(i+1))}</option>`).join("");q.value=DV[t]||"";if(q.selectedIndex<0)q.value="";
+  q.onchange=()=>{DV[t]=q.value;try{localStorage.setItem("linksy-naprave",JSON.stringify(DV))}catch(e){}sink()}})}
+$("#kb").addEventListener("click",dList);MD&&MD.addEventListener("devicechange",dList);
+$("#dt").onclick=async()=>{unlock();let st;try{st=await MD.getUserMedia({audio:true})}catch(e){return toast("Mikrofon ni dovoljen ali ni na voljo.")}
+ dList();const src=ac.createMediaStreamSource(st),an=ac.createAnalyser(),d=new Uint8Array(an.fftSize);src.connect(an);
+ const t=setInterval(()=>{an.getByteTimeDomainData(d);$("#dm").value=Math.min(1,Math.sqrt(d.reduce((a,y)=>a+(y-128)**2,0)/d.length)/40)},100);
+ setTimeout(()=>{clearInterval(t);st.getTracks().forEach(x=>x.stop());src.disconnect();$("#dm").value=0},6000)};
 
 /* dogodki */
 let cimg="";
