@@ -142,7 +142,9 @@ dialog{border-radius:26px}
 #iv{display:inline-block;border-radius:10px}
 .bb{position:relative}.dm{border:0;background:none;opacity:0;margin-left:6px;font-size:12px;cursor:pointer;color:inherit;padding:0}.bb:hover .dm,.dm:focus-visible{opacity:.9}
 @media(hover:none){.dm{opacity:.7}}
-#lvl{position:absolute;left:10px;top:10px;z-index:3;background:#000a;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;pointer-events:none}#lvl meter{width:80px;vertical-align:middle}#scv{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}#rw[hidden]{display:none}.vw.scr #scv{display:block;z-index:1}.vw.scr #rv{position:absolute;right:10px;top:10px;width:26%;max-width:220px;height:auto;border-radius:12px;z-index:2}.vw.scr #lv{z-index:2}
+#lvl{position:absolute;left:10px;top:10px;z-index:3;background:#000a;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;pointer-events:none}#lvl meter{width:80px;vertical-align:middle}#scv{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}#rw[hidden]{display:none}#cc{display:none;flex-direction:column;gap:8px;padding:10px;background:#14162a;min-height:0}#cm2{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
+#callD.chat{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;width:min(1240px,calc(100vw - 16px))}#callD.chat #cc{display:flex;grid-column:2;grid-row:1 / span 2}#callD.chat>.vw{grid-column:1}
+@media(max-width:760px){#callD.chat{grid-template-columns:1fr;grid-template-rows:auto auto 300px}#callD.chat #cc{grid-column:1;grid-row:3}}.vw.scr #scv{display:block;z-index:1}.vw.scr #rv{position:absolute;right:10px;top:10px;width:26%;max-width:220px;height:auto;border-radius:12px;z-index:2}.vw.scr #lv{z-index:2}
 </style>
 </head>
 <body>
@@ -164,7 +166,7 @@ dialog{border-radius:26px}
 <dialog id="dQ"><div class="dg"><button class="x" data-x aria-label="Zapri">✕</button><h2>Rezultati iskanja</h2><div id="ql"></div></div></dialog>
 <dialog id="dF"><div class="dg"><button class="x" data-x aria-label="Zapri">✕</button><h2 id="fh"></h2><div id="ff" class="dg" style="padding:0"></div></div></dialog>
 <dialog id="callD"><div class="vw"><video id="rv" autoplay playsinline></video><video id="scv" autoplay muted playsinline></video><div id="lvl"><div>Moj mikrofon <meter id="m0" min="0" max="1"></meter> <span id="s0"></span></div><div>Zvok prijatelja <meter id="m1" min="0" max="1"></meter> <span id="s1"></span></div><div>Povezava: <b id="cst"></b></div></div><div id="rw"><span id="ra"></span><b id="rn"></b><span class="mut" id="rs">Povezovanje …</span></div><video id="lv" autoplay muted playsinline></video></div>
-<div class="cc"><button id="bm" aria-label="Mikrofon">🎤</button><button id="bc" aria-label="Kamera">📹</button><button id="bt" type="button" aria-label="Klepet" title="Klepet">💬</button><button id="bs" type="button" aria-label="Deli zaslon" title="Deli zaslon">🖥️</button><button class="end" id="be" aria-label="Končaj klic">✆</button></div></dialog>
+<div class="cc"><button id="bm" aria-label="Mikrofon">🎤</button><button id="bc" aria-label="Kamera">📹</button><button id="bt" type="button" aria-label="Klepet" title="Klepet">💬</button><button id="bs" type="button" aria-label="Deli zaslon" title="Deli zaslon">🖥️</button><button class="end" id="be" aria-label="Končaj klic">✆</button></div><div id="cc"><b id="ch2"></b><div id="cm2"></div><div style="display:flex;gap:6px"><button class="btn g s" id="cf2" aria-label="Pripni datoteko">📎</button><input id="ci2" placeholder="Sporočilo" maxlength="2000" autocomplete="off" style="flex:1;margin:0;min-width:0"><button class="btn s" id="cs2">Pošlji</button></div></div></dialog>
 <input type="file" id="fAv" accept="image/*" hidden><input type="file" id="fCv" accept="image/*" hidden><input type="file" id="fGal" accept="image/*" multiple hidden>
 <dialog id="dI" style="width:min(96vw,1500px)"><div class="dg"><button class="x" data-x aria-label="Zapri">✕</button><div style="overflow:auto;max-height:calc(100dvh - 150px);margin-top:34px;text-align:center"><img id="iv" alt="Fotografija" style="max-width:100%;max-height:calc(100dvh - 160px);cursor:zoom-in"></div><div class="mut" id="ivc" style="text-align:center"></div><button class="btn g" id="idel" style="color:var(--danger)">🗑 Izbriši fotografijo</button></div></dialog>
 <button id="kb" class="btn" style="position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40">📹 Klici</button>
@@ -281,7 +283,7 @@ async function startCall(id,v){if(pc)return toast("Klic že poteka.");if(API&&!(
  const o=await pc.createOffer();await pc.setLocalDescription(o);if(API)await gather();sig({t:"offer",sdp:pc.localDescription,v,n:S.me.n});
  if(API)toast("Kličem …");else{$("#rn").textContent=kName(id);toast("Kličem …")}}
 async function flush(){for(const c of pend){try{await pc.addIceCandidate(c)}catch(e){}}pend=[]}
-function endCall(remote){if(ss){ss.getTracks().forEach(t=>t.stop());ss=null}$("#lv").style.transform="";if(!remote)sig({t:"end"});if(pc){pc.close();pc=null}if(ls){ls.getTracks().forEach(t=>t.stop());ls=null}pend=[];$("#callD").open&&$("#callD").close();$("#inc").hidden=true;inc=null}
+function endCall(remote){$("#callD").classList.remove("chat");if(ss){ss.getTracks().forEach(t=>t.stop());ss=null}$("#lv").style.transform="";if(!remote)sig({t:"end"});if(pc){pc.close();pc=null}if(ls){ls.getTracks().forEach(t=>t.stop());ls=null}pend=[];$("#callD").open&&$("#callD").close();$("#inc").hidden=true;inc=null}
 async function onSig(d){
  if(d.t==="offer"&&!pc){inc=d;$("#incn").textContent=d.n+" vas kliče ("+(d.v?"video":"glas")+")";$("#inc").hidden=false}
  else if(d.t==="answer"&&pc&&!pc.currentRemoteDescription){await pc.setRemoteDescription(d.sdp);await flush();$("#rs").textContent="Povezano"}
@@ -377,24 +379,28 @@ setInterval(()=>{if(!ac||ac.state!=="running")return;
 
 /* klepet */
 let cid="";K.m=K.m||{};
-function cDraw(){$("#cm").innerHTML=(K.m[cid]||[]).map(m=>`<div style="align-self:${m.me?"flex-end":"flex-start"};max-width:80%;padding:7px 11px;border-radius:14px;background:${m.me?"var(--acc)":"#8883"};${m.me?"color:#fff":""};white-space:pre-wrap;overflow-wrap:anywhere">${fView(m)}${esc(m.x)} <small>${m.me?(m.ok?"✓":"⏳"):""}</small></div>`).join("");$("#cm").scrollTop=1e9}
+function cDraw(){const H=(K.m[cid]||[]).map(m=>`<div style="align-self:${m.me?"flex-end":"flex-start"};max-width:80%;padding:7px 11px;border-radius:14px;background:${m.me?"var(--acc)":"#8883"};${m.me?"color:#fff":""};white-space:pre-wrap;overflow-wrap:anywhere">${fView(m)}${esc(m.x)} <small>${m.me?(m.ok?"✓":"⏳"):""}</small></div>`).join("");["#cm","#cm2"].forEach(q=>{$(q).innerHTML=H;$(q).scrollTop=1e9})}
 function cOpen(id){cid=id;const f=K.f.find(x=>x.id===id);if(!f)return;f.u=0;kSave();$("#ch").textContent="Klepet: "+f.n;if(!$("#dC").open)$("#dC").showModal();cDraw()}
 function cPush(id,m){const a=K.m[id]=K.m[id]||[];a.push(m);if(a.length>300)a.shift()}
 function cIn(from,d){const a=K.m[from]||[];
  if(d.t==="ack"){const m=a.find(x=>x.me&&x.id===d.mid);if(m)m.ok=1}
  else{if(!a.some(x=>!x.me&&x.id===d.mid)){if(d.t==="file")fAdd(d.mid,d.b,d.type,d.name);
    cPush(from,{id:d.mid,x:d.t==="file"?"📎 "+String(d.name).slice(0,200):String(d.x).slice(0,2000),f:d.t==="file"?1:0});
-   if(!($("#dC").open&&cid===from)){const f=K.f.find(x=>x.id===from);f.u=(f.u||0)+1;toast("💬 Novo sporočilo: "+f.n)}}
+   if(!((cOn()||$("#dC").open)&&cid===from)){const f=K.f.find(x=>x.id===from);f.u=(f.u||0)+1;toast("💬 Novo sporočilo: "+f.n)}}
   kSend(from,{t:"ack",mid:d.mid})}
- kSave();if($("#dC").open&&cid===from)cDraw()}
-function cSend(){const x=$("#ci").value.trim();if(!x)return;const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),x,me:1,at:0};cPush(cid,m);$("#ci").value="";cFlush();kSave();cDraw()}
+ kSave();if(cid===from)cDraw()}
+function cSend(inp){inp=inp||$("#ci");const x=inp.value.trim();if(!x)return;const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),x,me:1,at:0};cPush(cid,m);inp.value="";cFlush();kSave();cDraw()}
 /* neprejeta sporočila se pošljejo znova, dokler jih druga stran ne potrdi */
 function cFlush(){if(!pj||!pj.open)return;const now=Date.now();
  K.f.forEach(f=>(K.m[f.id]||[]).filter(m=>m.me&&!m.f&&!m.ok&&now-(m.at||0)>9000).forEach(m=>{
   const c=KC[f.id];if(m.at&&c&&!(pc&&peer===f.id)&&!(K.m[f.id]||[]).some(z=>z.f&&z.me&&!z.ok)){delete KC[f.id];c.close()}m.at=now;kSend(f.id,{t:"msg",mid:m.id,x:m.x})}))}
 setInterval(cFlush,10000);
 $("#cs").onclick=cSend;$("#ci").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();cSend()}};
-$("#bt").onclick=()=>cOpen(peer);
+const cOn=()=>$("#callD").classList.contains("chat");
+$("#bt").onclick=()=>{const f=K.f.find(x=>x.id===peer);if(!f)return toast("Klepet je na voljo za dodane prijatelje.");
+ if(cOn()){$("#callD").classList.remove("chat");return}
+ cid=peer;f.u=0;kSave();$("#ch2").textContent="Klepet: "+f.n;$("#callD").classList.add("chat");cDraw();$("#ci2").focus()};
+$("#cs2").onclick=()=>cSend($("#ci2"));$("#ci2").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();cSend($("#ci2"))}};$("#cf2").onclick=()=>$("#cfi").click();
 
 /* datoteke in slike: ostanejo v pomnilniku do osvežitve strani */
 const FL={};
