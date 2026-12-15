@@ -273,7 +273,7 @@ async function getIce(){if(!API)return;try{const r=await api("ice");if(r.iceServ
 async function media(v){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Ta brskalnik ne omogoča dostopa do kamere in mikrofona.");return null}
  try{return await navigator.mediaDevices.getUserMedia({audio:true,video:v?{width:{ideal:1280},height:{ideal:720}}:false})}catch(e){toast("Ni dostopa do "+(v?"kamere ali mikrofona":"mikrofona")+". Dovolite ga v brskalniku.");return null}}
 function mkpc(){pc=new RTCPeerConnection({iceServers:ICE});pc.onicecandidate=e=>{if(!API&&e.candidate)sig({t:"ice",c:e.candidate})};
- const rs=new MediaStream();pc.ontrack=e=>{if(e.track.kind==="video"&&e.transceiver===vids()[1])$("#sv").srcObject=new MediaStream([e.track]);else{rs.addTrack(e.track);$("#rv").srcObject=rs}$("#rw").hidden=true};pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc&&pc.connectionState))$("#rs").textContent="Povezava prekinjena"};
+ const rs=new MediaStream();pc.ontrack=e=>{if(e.track.kind==="video"&&e.transceiver===vids()[1])$("#sv").srcObject=new MediaStream([e.track]);else if(e.track.kind==="audio"){RA.srcObject=new MediaStream([e.track]);RA.play().catch(()=>{})}else{rs.addTrack(e.track);$("#rv").srcObject=rs}$("#rw").hidden=true};pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc&&pc.connectionState))$("#rs").textContent="Povezava prekinjena"};
  ls.getTracks().forEach(t=>pc.addTrack(t,ls))}
 function showCall(id,v){const p=P(id);withId=id;callV=v;$(".vw").classList.remove("scr");$("#sv").srcObject=null;$("#bs").className="";$("#ra").innerHTML=av(p,96);$("#rn").textContent=p.n;$("#rs").textContent="Zvonim …";$("#rw").hidden=false;$("#rv").srcObject=null;
  $("#lv").srcObject=ls;$("#lv").style.display=v?"":"none";$("#bm").className="";$("#bc").className="";$("#bc").style.display=v?"":"none";if(!$("#callD").open)$("#callD").showModal()}
@@ -355,6 +355,8 @@ $("#bs").onclick=async()=>{if(ss)return stopShare();
  ss=st;const t=st.getVideoTracks()[0];t.onended=stopShare;await x.replaceTrack(t);
  $("#bs").className="off";sig({t:"scr",on:true})};
 
+/* zvok prijatelja gre skozi svoj predvajalnik */
+const RA=new Audio();RA.autoplay=true;RA.style.display="none";document.body.appendChild(RA);
 /* zvonjenje */
 let ac=null;
 const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){}};
@@ -368,7 +370,7 @@ setInterval(()=>{const inn=!$("#inc").hidden,out=pc&&pc.signalingState==="have-l
 /* indikatorja zvoka */
 const AN=[{},{}];
 setInterval(()=>{if(!ac||ac.state!=="running")return;
- [ls,pc&&$("#rv").srcObject].forEach((st,i)=>{const a=AN[i],t=pc&&st&&st.getAudioTracks()[0];
+ [ls,pc&&RA.srcObject].forEach((st,i)=>{const a=AN[i],t=pc&&st&&st.getAudioTracks()[0];
   if(a.t!==t){a.src&&a.src.disconnect();a.t=t;a.src=a.an=null;if(t){a.src=ac.createMediaStreamSource(new MediaStream([t]));a.an=ac.createAnalyser();a.an.fftSize=512;a.src.connect(a.an)}}
   let v=0;if(a.an&&t.enabled){const d=new Uint8Array(a.an.fftSize);a.an.getByteTimeDomainData(d);v=Math.min(1,Math.sqrt(d.reduce((x,y)=>x+(y-128)**2,0)/d.length)/40)}
   $("#m"+i).value=v;$("#s"+i).textContent=!t?"ni povezan":!t.enabled?"izklopljen":t.readyState!=="live"||(!i&&t.muted)?"ni signala":"✓"})},100);
@@ -411,10 +413,10 @@ $("#cfi").onchange=async e=>{const file=e.target.files[0],to=cid;e.target.value=
 
 /* stanje povezave in zagon predvajanja zvoka */
 setInterval(()=>{if(!pc){$("#cst").textContent="";return}
- const c=pc.iceConnectionState,r=$("#rv");
+ const c=pc.iceConnectionState,r=RA;$("#rv").muted=true;
  $("#cst").textContent=c==="connected"||c==="completed"?"vzpostavljena":c==="failed"||c==="disconnected"?"prekinjena / ni uspela":"se vzpostavlja …";
- r.muted=false;r.volume=1;if(r.srcObject&&r.paused)r.play().catch(()=>{$("#cst").textContent+=" (kliknite okno za zvok)"})},1000);
-document.addEventListener("click",()=>{const r=$("#rv");if(r.srcObject)r.play().catch(()=>{})},true);
+ r.muted=false;r.volume=1;if(r.srcObject&&r.paused)r.play().catch(()=>{$("#cst").textContent+=" (kliknite okno za zvok)"});if(r.srcObject&&!r.paused)$("#cst").textContent+=" · zvok se predvaja"},1000);
+document.addEventListener("click",()=>{const r=RA;if(r.srcObject)r.play().catch(()=>{})},true);
 
 /* nastavitve naprav */
 let DV={};try{DV=JSON.parse(localStorage.getItem("linksy-naprave")||"{}")}catch(e){}
@@ -422,7 +424,7 @@ const MD=navigator.mediaDevices,gum=MD&&MD.getUserMedia.bind(MD);
 if(MD)MD.getUserMedia=async c=>{const x={...c};
  [["audio","audioinput"],["video","videoinput"]].forEach(([k,t])=>{if(x[k]&&DV[t])x[k]={...(typeof x[k]==="object"?x[k]:{}),deviceId:{exact:DV[t]}}});
  try{return await gum(x)}catch(e){if(e.name!=="OverconstrainedError"&&e.name!=="NotFoundError")throw e;toast("Izbrane naprave ni, uporabljam privzeto.");return gum(c)}};
-const sink=()=>{const r=$("#rv");if(r.setSinkId)r.setSinkId(DV.audiooutput||"").catch(()=>{})};sink();
+const sink=()=>{const r=RA;if(r.setSinkId)r.setSinkId(DV.audiooutput||"").catch(()=>{})};sink();
 async function dList(){if(!MD)return;const l=await MD.enumerateDevices();
  ["audioinput","videoinput","audiooutput"].forEach(t=>{const q=$("#d-"+t);q.innerHTML='<option value="">Privzeto</option>'+l.filter(d=>d.kind===t&&d.deviceId&&d.deviceId!=="default").map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Naprava "+(i+1))}</option>`).join("");q.value=DV[t]||"";if(q.selectedIndex<0)q.value="";
   q.onchange=()=>{DV[t]=q.value;try{localStorage.setItem("linksy-naprave",JSON.stringify(DV))}catch(e){}sink()}})}
